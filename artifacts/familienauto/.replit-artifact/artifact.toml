@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Familienauto-Verwaltung"
+version = "1.0.0"
+id = "artifacts/familienauto"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19542
+
+[services.development]
+run = "pnpm --filter @workspace/familienauto run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/familienauto", "run", "build" ]
+publicDir = "artifacts/familienauto/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19542"
+BASE_PATH = "/"
