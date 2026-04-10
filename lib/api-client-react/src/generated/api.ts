@@ -18,10 +18,15 @@ import type {
 
 import type {
   Booking,
+  Car,
   CarWithStatus,
   CreateBookingBody,
+  CreateCarBody,
+  DashboardData,
   ErrorResponse,
+  GetDashboardParams,
   HealthStatus,
+  UpdateCarBody,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -34,7 +39,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -110,8 +114,7 @@ export function useHealthCheck<
 }
 
 /**
- * Returns all 3 cars with their current booking status
- * @summary List all cars
+ * @summary List all cars with current booking status
  */
 export const getListCarsUrl = () => {
   return `/api/cars`;
@@ -158,7 +161,7 @@ export type ListCarsQueryResult = NonNullable<
 export type ListCarsQueryError = ErrorType<unknown>;
 
 /**
- * @summary List all cars
+ * @summary List all cars with current booking status
  */
 
 export function useListCars<
@@ -176,6 +179,263 @@ export function useListCars<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Create a new car
+ */
+export const getCreateCarUrl = () => {
+  return `/api/cars`;
+};
+
+export const createCar = async (
+  createCarBody: CreateCarBody,
+  options?: RequestInit,
+): Promise<Car> => {
+  return customFetch<Car>(getCreateCarUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createCarBody),
+  });
+};
+
+export const getCreateCarMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCar>>,
+    TError,
+    { data: BodyType<CreateCarBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCar>>,
+  TError,
+  { data: BodyType<CreateCarBody> },
+  TContext
+> => {
+  const mutationKey = ["createCar"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCar>>,
+    { data: BodyType<CreateCarBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCar(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCar>>
+>;
+export type CreateCarMutationBody = BodyType<CreateCarBody>;
+export type CreateCarMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Create a new car
+ */
+export const useCreateCar = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCar>>,
+    TError,
+    { data: BodyType<CreateCarBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCar>>,
+  TError,
+  { data: BodyType<CreateCarBody> },
+  TContext
+> => {
+  return useMutation(getCreateCarMutationOptions(options));
+};
+
+/**
+ * @summary Update a car
+ */
+export const getUpdateCarUrl = (carId: number) => {
+  return `/api/cars/${carId}`;
+};
+
+export const updateCar = async (
+  carId: number,
+  updateCarBody: UpdateCarBody,
+  options?: RequestInit,
+): Promise<Car> => {
+  return customFetch<Car>(getUpdateCarUrl(carId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateCarBody),
+  });
+};
+
+export const getUpdateCarMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCar>>,
+    TError,
+    { carId: number; data: BodyType<UpdateCarBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCar>>,
+  TError,
+  { carId: number; data: BodyType<UpdateCarBody> },
+  TContext
+> => {
+  const mutationKey = ["updateCar"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCar>>,
+    { carId: number; data: BodyType<UpdateCarBody> }
+  > = (props) => {
+    const { carId, data } = props ?? {};
+
+    return updateCar(carId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCar>>
+>;
+export type UpdateCarMutationBody = BodyType<UpdateCarBody>;
+export type UpdateCarMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update a car
+ */
+export const useUpdateCar = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCar>>,
+    TError,
+    { carId: number; data: BodyType<UpdateCarBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateCar>>,
+  TError,
+  { carId: number; data: BodyType<UpdateCarBody> },
+  TContext
+> => {
+  return useMutation(getUpdateCarMutationOptions(options));
+};
+
+/**
+ * @summary Delete a car
+ */
+export const getDeleteCarUrl = (carId: number) => {
+  return `/api/cars/${carId}`;
+};
+
+export const deleteCar = async (
+  carId: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteCarUrl(carId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCarMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCar>>,
+    TError,
+    { carId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCar>>,
+  TError,
+  { carId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCar"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCar>>,
+    { carId: number }
+  > = (props) => {
+    const { carId } = props ?? {};
+
+    return deleteCar(carId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCar>>
+>;
+
+export type DeleteCarMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete a car
+ */
+export const useDeleteCar = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCar>>,
+    TError,
+    { carId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCar>>,
+  TError,
+  { carId: number },
+  TContext
+> => {
+  return useMutation(getDeleteCarMutationOptions(options));
+};
 
 /**
  * @summary List bookings for a car
@@ -434,3 +694,97 @@ export const useDeleteBooking = <
 > => {
   return useMutation(getDeleteBookingMutationOptions(options));
 };
+
+/**
+ * @summary Get timeline data for all cars for a given date
+ */
+export const getGetDashboardUrl = (params?: GetDashboardParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/dashboard?${stringifiedParams}`
+    : `/api/dashboard`;
+};
+
+export const getDashboard = async (
+  params?: GetDashboardParams,
+  options?: RequestInit,
+): Promise<DashboardData> => {
+  return customFetch<DashboardData>(getGetDashboardUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetDashboardQueryKey = (params?: GetDashboardParams) => {
+  return [`/api/dashboard`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetDashboardQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDashboard>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetDashboardParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getDashboard>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetDashboardQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboard>>> = ({
+    signal,
+  }) => getDashboard(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboard>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetDashboardQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getDashboard>>
+>;
+export type GetDashboardQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get timeline data for all cars for a given date
+ */
+
+export function useGetDashboard<
+  TData = Awaited<ReturnType<typeof getDashboard>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetDashboardParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getDashboard>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDashboardQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}

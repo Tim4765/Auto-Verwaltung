@@ -8,7 +8,13 @@
 
 export * from "./booking";
 export * from "./car";
+export * from "./carTimeline";
 export * from "./carWithStatus";
 export * from "./createBookingBody";
+export * from "./createCarBody";
+export * from "./dashboardData";
 export * from "./errorResponse";
+export * from "./getDashboardParams";
 export * from "./healthStatus";
+export * from "./timelineBooking";
+export * from "./updateCarBody";

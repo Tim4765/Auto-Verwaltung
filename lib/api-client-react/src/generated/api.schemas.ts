@@ -32,6 +32,18 @@ export interface CarWithStatus {
   nextBookingStart?: string | null;
 }
 
+export interface CreateCarBody {
+  name: string;
+  description: string;
+  color: string;
+}
+
+export interface UpdateCarBody {
+  name?: string;
+  description?: string;
+  color?: string;
+}
+
 export interface Booking {
   id: number;
   carId: number;
@@ -52,3 +64,33 @@ export interface CreateBookingBody {
   /** @nullable */
   recurringDayOfWeek?: number | null;
 }
+
+export interface TimelineBooking {
+  id: number;
+  userName: string;
+  startDateTime: string;
+  endDateTime: string;
+  startHour: number;
+  endHour: number;
+  isRecurring: boolean;
+}
+
+export interface CarTimeline {
+  car: Car;
+  bookings: TimelineBooking[];
+  /** @nullable */
+  currentUser: string | null;
+  isAvailable: boolean;
+}
+
+export interface DashboardData {
+  date: string;
+  cars: CarTimeline[];
+}
+
+export type GetDashboardParams = {
+  /**
+   * ISO date string (YYYY-MM-DD), defaults to today
+   */
+  date?: string;
+};

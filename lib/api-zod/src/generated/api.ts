@@ -8,7 +8,6 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -16,8 +15,7 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Returns all 3 cars with their current booking status
- * @summary List all cars
+ * @summary List all cars with current booking status
  */
 export const ListCarsResponseItem = zod.object({
   id: zod.number(),
@@ -29,6 +27,42 @@ export const ListCarsResponseItem = zod.object({
   nextBookingStart: zod.string().nullish(),
 });
 export const ListCarsResponse = zod.array(ListCarsResponseItem);
+
+/**
+ * @summary Create a new car
+ */
+export const CreateCarBody = zod.object({
+  name: zod.string(),
+  description: zod.string(),
+  color: zod.string(),
+});
+
+/**
+ * @summary Update a car
+ */
+export const UpdateCarParams = zod.object({
+  carId: zod.coerce.number(),
+});
+
+export const UpdateCarBody = zod.object({
+  name: zod.string().optional(),
+  description: zod.string().optional(),
+  color: zod.string().optional(),
+});
+
+export const UpdateCarResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string(),
+  color: zod.string(),
+});
+
+/**
+ * @summary Delete a car
+ */
+export const DeleteCarParams = zod.object({
+  carId: zod.coerce.number(),
+});
 
 /**
  * @summary List bookings for a car
@@ -69,4 +103,41 @@ export const CreateBookingBody = zod.object({
  */
 export const DeleteBookingParams = zod.object({
   bookingId: zod.coerce.number(),
+});
+
+/**
+ * @summary Get timeline data for all cars for a given date
+ */
+export const GetDashboardQueryParams = zod.object({
+  date: zod.coerce
+    .string()
+    .optional()
+    .describe("ISO date string (YYYY-MM-DD), defaults to today"),
+});
+
+export const GetDashboardResponse = zod.object({
+  date: zod.string(),
+  cars: zod.array(
+    zod.object({
+      car: zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        description: zod.string(),
+        color: zod.string(),
+      }),
+      bookings: zod.array(
+        zod.object({
+          id: zod.number(),
+          userName: zod.string(),
+          startDateTime: zod.string(),
+          endDateTime: zod.string(),
+          startHour: zod.number(),
+          endHour: zod.number(),
+          isRecurring: zod.boolean(),
+        }),
+      ),
+      currentUser: zod.string().nullable(),
+      isAvailable: zod.boolean(),
+    }),
+  ),
 });
